@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Tracking Journal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #161b22;
+      --surface2: #1e2530;
+      --border: #2d3748;
+      --accent: #3b82f6;
+      --accent2: #8b5cf6;
+      --green: #22c55e;
+      --red: #ef4444;
+      --orange: #f97316;
+      --yellow: #eab308;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --radius: 10px;
+      --font: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      padding: 0 0 40px;
+    }
+
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    header {
+      padding: 32px 0 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header .date { color: var(--muted); font-size: 0.9rem; }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 16px 0;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .section-header h2 { font-size: 1.3rem; font-weight: 600; }
+
+    .summary-bar { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .stat {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat .label { color: var(--muted); }
+    .stat .val { font-weight: 600; }
+    .val.green { color: var(--green); }
+    .val.red { color: var(--red); }
+    .val.blue { color: var(--accent); }
+    .val.yellow { color: var(--yellow); }
+    .val.orange { color: var(--orange); }
+
+    .entry-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .field.full { flex: 100%; min-width: 100%; }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-family: var(--font);
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus { border-color: var(--accent); }
+
+    .field textarea { resize: vertical; }
+
+    .btn-add {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 24px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      margin-top: 4px;
+    }
+
+    .btn-add:hover { opacity: 0.85; }
+
+    .entries { display: flex; flex-direction: column; gap: 10px; }
+
+    .entry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s;
+    }
+
+    .entry-card:hover { border-color: var(--accent); }
+    .entry-card.win { border-left: 3px solid var(--green); }
+    .entry-card.loss { border-left: 3px solid var(--red); }
+    .entry-card.income { border-left: 3px solid var(--green); }
+    .entry-card.expense { border-left: 3px solid var(--red); }
+    .entry-card.saving { border-left: 3px solid var(--accent); }
+
+    .entry-main { flex: 1; }
+
+    .entry-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .entry-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .entry-meta span { display: flex; align-items: center; gap: 3px; }
+
+    .entry-notes {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .entry-actions { display: flex; gap: 6px; align-items: center; }
+
+    .pnl { font-size: 1rem; font-weight: 700; }
+
+    .btn-delete {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      transition: all 0.15s;
+    }
+
+    .btn-delete:hover { border-color: var(--red); color: var(--red); }
+
+    .goal-card { flex-direction: column; gap: 8px; }
+
+    .goal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .priority-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .priority-badge.high { background: rgba(239,68,68,0.15); color: var(--red); }
+    .priority-badge.medium { background: rgba(234,179,8,0.15); color: var(--yellow); }
+    .priority-badge.low { background: rgba(100,116,139,0.15); color: var(--muted); }
+
+    .progress-bar-wrap {
+      width: 100%;
+      background: var(--surface2);
+      border-radius: 20px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 20px;
+      transition: width 0.4s;
+    }
+
+    .progress-bar-fill.done { background: linear-gradient(90deg, var(--green), #16a34a); }
+
+    .goal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .progress-edit {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      padding: 3px 8px;
+      font-size: 0.82rem;
+      width: 70px;
+      outline: none;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 0;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      .field { min-width: 100%; }
+      .form-row { flex-direction: column; }
+      .section-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>My Journal</h1>
+      <p class="date" id="todayDate"></p>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="trading">Trading</button>
+      <button class="tab-btn" data-tab="gym">Gym</button>
+      <button class="tab-btn" data-tab="eating">Eating</button>
+      <button class="tab-btn" data-tab="money">Money</button>
+      <button class="tab-btn" data-tab="goals">Goals</button>
+    </nav>
+
+    <!-- TRADING -->
+    <section id="trading" class="tab-content active">
+      <div class="section-header">
+        <h2>Trading</h2>
+        <div class="summary-bar" id="tradingSummary"></div>
+      </div>
+      <form class="entry-form" id="tradingForm">
+        <div class="form-row">
+          <div class="field"><label>Date</label><input type="date" name="date" required /></div>
+          <div class="field"><label>Asset</label><input type="text" name="asset" placeholder="e.g. BTC, AAPL" required /></div>
+          <div class="field"><label>Side</label><select name="side"><option value="long">Long</option><option value="short">Short</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Entry Price</label><input type="number" name="entry" step="0.0001" placeholder="0.00" required /></div>
+          <div class="field"><label>Exit Price</label><input type="number" name="exit" step="0.0001" placeholder="0.00" required /></div>
+          <div class="field"><label>Quantity</label><input type="number" name="qty" step="0.0001" placeholder="0" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field full"><label>Notes</label><input type="text" name="notes" placeholder="Setup, emotions, lessons..." /></div>
+        </div>
+        <button type="submit" class="btn-add">Add Trade</button>
+      </form>
+      <div class="entries" id="tradingEntries"></div>
+    </section>
+
+    <!-- GYM -->
+    <section id="gym" class="tab-content">
+      <div class="section-header">
+        <h2>Gym</h2>
+        <div class="summary-bar" id="gymSummary"></div>
+      </div>
+      <form class="entry-form" id="gymForm">
+        <div class="form-row">
+          <div class="field"><label>Date</label><input type="date" name="date" required /></div>
+          <div class="field"><label>Workout Type</label><select name="type"><option>Push</option><option>Pull</option><option>Legs</option><option>Upper</option><option>Lower</option><option>Full Body</option><option>Cardio</option><option>Other</option></select></div>
+          <div class="field"><label>Duration (min)</label><input type="number" name="duration" placeholder="60" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field full"><label>Exercises</label><textarea name="exercises" rows="3" placeholder="e.g. Bench Press 4x8 80kg, Squat 5x5 100kg"></textarea></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Bodyweight (kg)</label><input type="number" name="bodyweight" step="0.1" placeholder="75.0" /></div>
+          <div class="field"><label>Feel (1-10)</label><input type="number" name="feel" min="1" max="10" placeholder="7" /></div>
+          <div class="field full"><label>Notes</label><input type="text" name="notes" placeholder="PR, injuries, energy level..." /></div>
+        </div>
+        <button type="submit" class="btn-add">Log Workout</button>
+      </form>
+      <div class="entries" id="gymEntries"></div>
+    </section>
+
+    <!-- EATING -->
+    <section id="eating" class="tab-content">
+      <div class="section-header">
+        <h2>Eating</h2>
+        <div class="summary-bar" id="eatingSummary"></div>
+      </div>
+      <form class="entry-form" id="eatingForm">
+        <div class="form-row">
+          <div class="field"><label>Date</label><input type="date" name="date" required /></div>
+          <div class="field"><label>Meal</label><select name="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div>
+          <div class="field full"><label>Food</label><input type="text" name="food" placeholder="What did you eat?" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Calories</label><input type="number" name="calories" placeholder="500" /></div>
+          <div class="field"><label>Protein (g)</label><input type="number" name="protein" placeholder="30" /></div>
+          <div class="field"><label>Carbs (g)</label><input type="number" name="carbs" placeholder="60" /></div>
+          <div class="field"><label>Fat (g)</label><input type="number" name="fat" placeholder="20" /></div>
+        </div>
+        <button type="submit" class="btn-add">Log Meal</button>
+      </form>
+      <div class="entries" id="eatingEntries"></div>
+    </section>
+
+    <!-- MONEY -->
+    <section id="money" class="tab-content">
+      <div class="section-header">
+        <h2>Money</h2>
+        <div class="summary-bar" id="moneySummary"></div>
+      </div>
+      <form class="entry-form" id="moneyForm">
+        <div class="form-row">
+          <div class="field"><label>Date</label><input type="date" name="date" required /></div>
+          <div class="field"><label>Type</label><select name="type"><option value="income">Income</option><option value="expense">Expense</option><option value="saving">Saving</option></select></div>
+          <div class="field"><label>Category</label><select name="category"><option>Salary</option><option>Trading</option><option>Freelance</option><option>Food</option><option>Rent</option><option>Transport</option><option>Gym</option><option>Entertainment</option><option>Savings</option><option>Investment</option><option>Other</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Amount ($)</label><input type="number" name="amount" step="0.01" placeholder="0.00" required /></div>
+          <div class="field full"><label>Note</label><input type="text" name="note" placeholder="Description..." /></div>
+        </div>
+        <button type="submit" class="btn-add">Add Entry</button>
+      </form>
+      <div class="entries" id="moneyEntries"></div>
+    </section>
+
+    <!-- GOALS -->
+    <section id="goals" class="tab-content">
+      <div class="section-header">
+        <h2>Goals</h2>
+        <div class="summary-bar" id="goalsSummary"></div>
+      </div>
+      <form class="entry-form" id="goalsForm">
+        <div class="form-row">
+          <div class="field full"><label>Goal</label><input type="text" name="goal" placeholder="What do you want to achieve?" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Category</label><select name="category"><option>Trading</option><option>Gym</option><option>Eating</option><option>Money</option><option>Life</option></select></div>
+          <div class="field"><label>Deadline</label><input type="date" name="deadline" /></div>
+          <div class="field"><label>Priority</label><select name="priority"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Progress (%)</label><input type="number" name="progress" min="0" max="100" placeholder="0" value="0" /></div>
+          <div class="field full"><label>Notes</label><input type="text" name="notes" placeholder="Why this goal matters..." /></div>
+        </div>
+        <button type="submit" class="btn-add">Add Goal</button>
+      </form>
+      <div class="entries" id="goalsEntries"></div>
+    </section>
+  </div>
+
+  <script>
+    'use strict';
+    const store = {
+      get(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } },
+      set(key, val) { localStorage.setItem(key, JSON.stringify(val)); },
+    };
+    const $ = (sel, ctx = document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+    const fmt = n => (n >= 0 ? '+' : '') + Number(n).toFixed(2);
+    const fmtMoney = n => '$' + Math.abs(n).toFixed(2);
+    const today = () => new Date().toISOString().slice(0, 10);
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+    function formData(form) { const data = {}; new FormData(form).forEach((v, k) => { data[k] = v.trim(); }); return data; }
+    $$('.tab-btn').forEach(btn => { btn.addEventListener('click', () => { $$('.tab-btn').forEach(b => b.classList.remove('active')); $$('.tab-content').forEach(s => s.classList.remove('active')); btn.classList.add('active'); $(`#${btn.dataset.tab}`).classList.add('active'); }); });
+    $('#todayDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    $$('input[type="date"]').forEach(el => { if (!el.value) el.value = today(); });
+    function calcPnl(entry) { const e = parseFloat(entry.entry)||0, x = parseFloat(entry.exit)||0, q = parseFloat(entry.qty)||0; return entry.side==='short'?(e-x)*q:(x-e)*q; }
+    function renderTrading() {
+      const trades = store.get('trades'), list = $('#tradingEntries');
+      if (!trades.length) { list.innerHTML = '<p class="empty">No trades yet. Add your first trade above.</p>'; renderTradingSummary(); return; }
+      const totalPnl = trades.reduce((s,t)=>s+calcPnl(t),0), wins = trades.filter(t=>calcPnl(t)>0).length;
+      renderTradingSummary({totalPnl,wins,total:trades.length});
+      list.innerHTML = trades.slice().reverse().map(t => { const pnl=calcPnl(t),cls=pnl>=0?'win':'loss',pnlCls=pnl>=0?'green':'red'; return `<div class="entry-card ${cls}"><div class="entry-main"><div class="entry-title">${t.asset} <span style="color:var(--muted);font-weight:400;font-size:.85rem">${t.side.toUpperCase()}</span></div><div class="entry-meta"><span>${t.date}</span><span>Entry: <b>$${parseFloat(t.entry).toFixed(4)}</b></span><span>Exit: <b>$${parseFloat(t.exit).toFixed(4)}</b></span><span>Qty: <b>${t.qty}</b></span></div>${t.notes?`<div class="entry-notes">${t.notes}</div>`:''}</div><div class="entry-actions"><span class="pnl ${pnlCls}">${fmt(pnl)}</span><button class="btn-delete" data-id="${t.id}" data-store="trades">✕</button></div></div>`; }).join('');
+    }
+    function renderTradingSummary({totalPnl,wins,total}={}) { const el=$('#tradingSummary'); if(!total){el.innerHTML='';return;} const winRate=((wins/total)*100).toFixed(0),pnlCls=totalPnl>=0?'green':'red'; el.innerHTML=`<div class="stat"><span class="label">P&L</span><span class="val ${pnlCls}">${fmt(totalPnl)}</span></div><div class="stat"><span class="label">Trades</span><span class="val blue">${total}</span></div><div class="stat"><span class="label">Win Rate</span><span class="val ${parseFloat(winRate)>=50?'green':'red'}">${winRate}%</span></div>`; }
+    $('#tradingForm').addEventListener('submit',e=>{e.preventDefault();const data=formData(e.target);data.id=uid();const trades=store.get('trades');trades.push(data);store.set('trades',trades);e.target.reset();$('input[type="date"]',e.target).value=today();renderTrading();});
+    function renderGym() {
+      const sessions=store.get('gym'),list=$('#gymEntries');
+      if(!sessions.length){list.innerHTML='<p class="empty">No workouts logged yet. Track your first session above.</p>';renderGymSummary();return;}
+      const thisWeek=sessions.filter(s=>{const d=new Date(s.date),now=new Date(),ws=new Date(now);ws.setDate(now.getDate()-now.getDay());return d>=ws;}).length;
+      renderGymSummary({total:sessions.length,thisWeek});
+      list.innerHTML=sessions.slice().reverse().map(s=>`<div class="entry-card"><div class="entry-main"><div class="entry-title">${s.type} ${s.duration?`<span style="color:var(--muted);font-weight:400;font-size:.85rem">· ${s.duration} min</span>`:''}</div><div class="entry-meta"><span>${s.date}</span>${s.bodyweight?`<span>BW: <b>${s.bodyweight}kg</b></span>`:''} ${s.feel?`<span>Feel: <b>${s.feel}/10</b></span>`:''}</div>${s.exercises?`<div class="entry-notes">${s.exercises}</div>`:''}${s.notes?`<div class="entry-notes">${s.notes}</div>`:''}</div><div class="entry-actions"><button class="btn-delete" data-id="${s.id}" data-store="gym">✕</button></div></div>`).join('');
+    }
+    function renderGymSummary({total,thisWeek}={}) { const el=$('#gymSummary'); if(!total){el.innerHTML='';return;} el.innerHTML=`<div class="stat"><span class="label">Total</span><span class="val blue">${total}</span></div><div class="stat"><span class="label">This Week</span><span class="val green">${thisWeek}</span></div>`; }
+    $('#gymForm').addEventListener('submit',e=>{e.preventDefault();const data=formData(e.target);data.id=uid();const sessions=store.get('gym');sessions.push(data);store.set('gym',sessions);e.target.reset();$('input[type="date"]',e.target).value=today();renderGym();});
+    function renderEating() {
+      const meals=store.get('eating'),list=$('#eatingEntries');
+      if(!meals.length){list.innerHTML='<p class="empty">No meals logged yet. Track your nutrition above.</p>';renderEatingSummary();return;}
+      const todayMeals=meals.filter(m=>m.date===today()),totalCals=todayMeals.reduce((s,m)=>s+(parseFloat(m.calories)||0),0),totalProtein=todayMeals.reduce((s,m)=>s+(parseFloat(m.protein)||0),0);
+      renderEatingSummary({totalCals,totalProtein,todayCount:todayMeals.length});
+      list.innerHTML=meals.slice().reverse().map(m=>`<div class="entry-card"><div class="entry-main"><div class="entry-title">${m.meal}: ${m.food}</div><div class="entry-meta"><span>${m.date}</span>${m.calories?`<span>🔥 <b>${m.calories} kcal</b></span>`:''} ${m.protein?`<span>P: <b>${m.protein}g</b></span>`:''} ${m.carbs?`<span>C: <b>${m.carbs}g</b></span>`:''} ${m.fat?`<span>F: <b>${m.fat}g</b></span>`:''}</div></div><div class="entry-actions"><button class="btn-delete" data-id="${m.id}" data-store="eating">✕</button></div></div>`).join('');
+    }
+    function renderEatingSummary({totalCals,totalProtein,todayCount}={}) { const el=$('#eatingSummary'); if(!todayCount){el.innerHTML='';return;} el.innerHTML=`<div class="stat"><span class="label">Today Meals</span><span class="val blue">${todayCount}</span></div><div class="stat"><span class="label">Calories</span><span class="val orange">${totalCals} kcal</span></div><div class="stat"><span class="label">Protein</span><span class="val green">${totalProtein}g</span></div>`; }
+    $('#eatingForm').addEventListener('submit',e=>{e.preventDefault();const data=formData(e.target);data.id=uid();const meals=store.get('eating');meals.push(data);store.set('eating',meals);e.target.reset();$('input[type="date"]',e.target).value=today();renderEating();});
+    function renderMoney() {
+      const entries=store.get('money'),list=$('#moneyEntries');
+      if(!entries.length){list.innerHTML='<p class="empty">No entries yet. Start tracking your money above.</p>';renderMoneySummary();return;}
+      const income=entries.filter(e=>e.type==='income').reduce((s,e)=>s+parseFloat(e.amount),0),expenses=entries.filter(e=>e.type==='expense').reduce((s,e)=>s+parseFloat(e.amount),0),savings=entries.filter(e=>e.type==='saving').reduce((s,e)=>s+parseFloat(e.amount),0);
+      renderMoneySummary({income,expenses,savings,net:income-expenses-savings});
+      list.innerHTML=entries.slice().reverse().map(e=>{const typeCls={income:'income',expense:'expense',saving:'saving'}[e.type]||'',amtCls=e.type==='income'?'green':e.type==='expense'?'red':'blue',sign=e.type==='income'?'+':'-';return `<div class="entry-card ${typeCls}"><div class="entry-main"><div class="entry-title">${e.category} ${e.note?`<span style="color:var(--muted);font-weight:400;font-size:.85rem">— ${e.note}</span>`:''}</div><div class="entry-meta"><span>${e.date}</span><span style="text-transform:capitalize">${e.type}</span></div></div><div class="entry-actions"><span class="pnl ${amtCls}">${sign}${fmtMoney(e.amount)}</span><button class="btn-delete" data-id="${e.id}" data-store="money">✕</button></div></div>`;}).join('');
+    }
+    function renderMoneySummary({income,expenses,savings,net}={}) { const el=$('#moneySummary'); if(income===undefined){el.innerHTML='';return;} const netCls=net>=0?'green':'red'; el.innerHTML=`<div class="stat"><span class="label">Income</span><span class="val green">+${fmtMoney(income)}</span></div><div class="stat"><span class="label">Expenses</span><span class="val red">-${fmtMoney(expenses)}</span></div><div class="stat"><span class="label">Savings</span><span class="val blue">${fmtMoney(savings)}</span></div><div class="stat"><span class="label">Net</span><span class="val ${netCls}">${net>=0?'+':'-'}${fmtMoney(net)}</span></div>`; }
+    $('#moneyForm').addEventListener('submit',e=>{e.preventDefault();const data=formData(e.target);data.id=uid();const entries=store.get('money');entries.push(data);store.set('money',entries);e.target.reset();$('input[type="date"]',e.target).value=today();renderMoney();});
+    function renderGoals() {
+      const goals=store.get('goals'),list=$('#goalsEntries');
+      if(!goals.length){list.innerHTML='<p class="empty">No goals set yet. Add your first goal above.</p>';renderGoalsSummary();return;}
+      const done=goals.filter(g=>parseInt(g.progress)>=100).length;
+      renderGoalsSummary({total:goals.length,done});
+      list.innerHTML=goals.slice().reverse().map(g=>{const pct=Math.min(100,parseInt(g.progress)||0),isDone=pct>=100,daysLeft=g.deadline?Math.ceil((new Date(g.deadline)-new Date())/86400000):null,deadlineStr=daysLeft!==null?(daysLeft<0?`<span style="color:var(--red)">Overdue by ${Math.abs(daysLeft)}d</span>`:daysLeft===0?`<span style="color:var(--yellow)">Due today</span>`:`${daysLeft}d left`):'';return `<div class="entry-card goal-card"><div class="goal-header"><div><div class="entry-title">${g.goal}</div><div class="entry-meta"><span>${g.category}</span>${deadlineStr?`<span>${deadlineStr}</span>`:''}${g.notes?`<span style="font-style:italic">${g.notes}</span>`:''}</div></div><div style="display:flex;gap:6px;align-items:center"><span class="priority-badge ${g.priority}">${g.priority}</span><button class="btn-delete" data-id="${g.id}" data-store="goals">✕</button></div></div><div class="progress-bar-wrap"><div class="progress-bar-fill ${isDone?'done':''}" style="width:${pct}%"></div></div><div class="goal-footer"><span style="color:${isDone?'var(--green)':'var(--muted)'}">${isDone?'✓ Completed':`${pct}% complete`}</span><div style="display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)">Update: <input class="progress-edit" type="number" min="0" max="100" value="${pct}" data-id="${g.id}" placeholder="%" /><button class="btn-add" style="padding:4px 10px;font-size:.8rem" data-update="${g.id}">Save</button></div></div></div>`;}).join('');
+      $$('[data-update]',list).forEach(btn=>{btn.addEventListener('click',()=>{const id=btn.dataset.update,inp=$(`[data-id="${id}"].progress-edit`,list),goals=store.get('goals'),idx=goals.findIndex(g=>g.id===id);if(idx!==-1){goals[idx].progress=Math.min(100,Math.max(0,parseInt(inp.value)||0));store.set('goals',goals);renderGoals();}});});
+    }
+    function renderGoalsSummary({total,done}={}) { const el=$('#goalsSummary'); if(!total){el.innerHTML='';return;} el.innerHTML=`<div class="stat"><span class="label">Total</span><span class="val blue">${total}</span></div><div class="stat"><span class="label">Completed</span><span class="val green">${done}</span></div><div class="stat"><span class="label">In Progress</span><span class="val yellow">${total-done}</span></div>`; }
+    $('#goalsForm').addEventListener('submit',e=>{e.preventDefault();const data=formData(e.target);data.id=uid();const goals=store.get('goals');goals.push(data);store.set('goals',goals);e.target.reset();renderGoals();});
+    document.addEventListener('click',e=>{const btn=e.target.closest('[data-store][data-id]');if(!btn||btn.classList.contains('progress-edit'))return;const{store:key,id}=btn.dataset;const items=store.get(key).filter(i=>i.id!==id);store.set(key,items);({trades:renderTrading,gym:renderGym,eating:renderEating,money:renderMoney,goals:renderGoals})[key]?.();});
+    renderTrading();renderGym();renderEating();renderMoney();renderGoals();
+  </script>
+</body>
+</html>
