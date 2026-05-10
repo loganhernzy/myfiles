@@ -1,0 +1,5 @@
+PyQt6>=6.6.0
+PyQt6-Charts>=6.6.0
+supabase>=2.3.0
+python-dotenv>=1.0.0
+bcrypt>=4.1.0
