@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Tracking Journal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>My Journal</h1>
+      <p class="date" id="todayDate"></p>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="trading">Trading</button>
+      <button class="tab-btn" data-tab="gym">Gym</button>
+      <button class="tab-btn" data-tab="eating">Eating</button>
+      <button class="tab-btn" data-tab="money">Money</button>
+      <button class="tab-btn" data-tab="goals">Goals</button>
+    </nav>
+
+    <!-- TRADING -->
+    <section id="trading" class="tab-content active">
+      <div class="section-header">
+        <h2>Trading</h2>
+        <div class="summary-bar" id="tradingSummary"></div>
+      </div>
+      <form class="entry-form" id="tradingForm">
+        <div class="form-row">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" name="date" required />
+          </div>
+          <div class="field">
+            <label>Asset</label>
+            <input type="text" name="asset" placeholder="e.g. BTC, AAPL" required />
+          </div>
+          <div class="field">
+            <label>Side</label>
+            <select name="side">
+              <option value="long">Long</option>
+              <option value="short">Short</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Entry Price</label>
+            <input type="number" name="entry" step="0.0001" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label>Exit Price</label>
+            <input type="number" name="exit" step="0.0001" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label>Quantity</label>
+            <input type="number" name="qty" step="0.0001" placeholder="0" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field full">
+            <label>Notes</label>
+            <input type="text" name="notes" placeholder="Setup, emotions, lessons..." />
+          </div>
+        </div>
+        <button type="submit" class="btn-add">Add Trade</button>
+      </form>
+      <div class="entries" id="tradingEntries"></div>
+    </section>
+
+    <!-- GYM -->
+    <section id="gym" class="tab-content">
+      <div class="section-header">
+        <h2>Gym</h2>
+        <div class="summary-bar" id="gymSummary"></div>
+      </div>
+      <form class="entry-form" id="gymForm">
+        <div class="form-row">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" name="date" required />
+          </div>
+          <div class="field">
+            <label>Workout Type</label>
+            <select name="type">
+              <option>Push</option>
+              <option>Pull</option>
+              <option>Legs</option>
+              <option>Upper</option>
+              <option>Lower</option>
+              <option>Full Body</option>
+              <option>Cardio</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Duration (min)</label>
+            <input type="number" name="duration" placeholder="60" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field full">
+            <label>Exercises</label>
+            <textarea name="exercises" rows="3" placeholder="e.g. Bench Press 4x8 80kg, Squat 5x5 100kg"></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Bodyweight (kg)</label>
+            <input type="number" name="bodyweight" step="0.1" placeholder="75.0" />
+          </div>
+          <div class="field">
+            <label>Feel (1-10)</label>
+            <input type="number" name="feel" min="1" max="10" placeholder="7" />
+          </div>
+          <div class="field full">
+            <label>Notes</label>
+            <input type="text" name="notes" placeholder="PR, injuries, energy level..." />
+          </div>
+        </div>
+        <button type="submit" class="btn-add">Log Workout</button>
+      </form>
+      <div class="entries" id="gymEntries"></div>
+    </section>
+
+    <!-- EATING -->
+    <section id="eating" class="tab-content">
+      <div class="section-header">
+        <h2>Eating</h2>
+        <div class="summary-bar" id="eatingSummary"></div>
+      </div>
+      <form class="entry-form" id="eatingForm">
+        <div class="form-row">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" name="date" required />
+          </div>
+          <div class="field">
+            <label>Meal</label>
+            <select name="meal">
+              <option>Breakfast</option>
+              <option>Lunch</option>
+              <option>Dinner</option>
+              <option>Snack</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Food</label>
+            <input type="text" name="food" placeholder="What did you eat?" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Calories</label>
+            <input type="number" name="calories" placeholder="500" />
+          </div>
+          <div class="field">
+            <label>Protein (g)</label>
+            <input type="number" name="protein" placeholder="30" />
+          </div>
+          <div class="field">
+            <label>Carbs (g)</label>
+            <input type="number" name="carbs" placeholder="60" />
+          </div>
+          <div class="field">
+            <label>Fat (g)</label>
+            <input type="number" name="fat" placeholder="20" />
+          </div>
+        </div>
+        <button type="submit" class="btn-add">Log Meal</button>
+      </form>
+      <div class="entries" id="eatingEntries"></div>
+    </section>
+
+    <!-- MONEY -->
+    <section id="money" class="tab-content">
+      <div class="section-header">
+        <h2>Money</h2>
+        <div class="summary-bar" id="moneySummary"></div>
+      </div>
+      <form class="entry-form" id="moneyForm">
+        <div class="form-row">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" name="date" required />
+          </div>
+          <div class="field">
+            <label>Type</label>
+            <select name="type" id="moneyType">
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+              <option value="saving">Saving</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select name="category">
+              <option>Salary</option>
+              <option>Trading</option>
+              <option>Freelance</option>
+              <option>Food</option>
+              <option>Rent</option>
+              <option>Transport</option>
+              <option>Gym</option>
+              <option>Entertainment</option>
+              <option>Savings</option>
+              <option>Investment</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Amount ($)</label>
+            <input type="number" name="amount" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="field full">
+            <label>Note</label>
+            <input type="text" name="note" placeholder="Description..." />
+          </div>
+        </div>
+        <button type="submit" class="btn-add">Add Entry</button>
+      </form>
+      <div class="entries" id="moneyEntries"></div>
+    </section>
+
+    <!-- GOALS -->
+    <section id="goals" class="tab-content">
+      <div class="section-header">
+        <h2>Goals</h2>
+        <div class="summary-bar" id="goalsSummary"></div>
+      </div>
+      <form class="entry-form" id="goalsForm">
+        <div class="form-row">
+          <div class="field full">
+            <label>Goal</label>
+            <input type="text" name="goal" placeholder="What do you want to achieve?" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Category</label>
+            <select name="category">
+              <option>Trading</option>
+              <option>Gym</option>
+              <option>Eating</option>
+              <option>Money</option>
+              <option>Life</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Deadline</label>
+            <input type="date" name="deadline" />
+          </div>
+          <div class="field">
+            <label>Priority</label>
+            <select name="priority">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Progress (%)</label>
+            <input type="number" name="progress" min="0" max="100" placeholder="0" value="0" />
+          </div>
+          <div class="field full">
+            <label>Notes</label>
+            <input type="text" name="notes" placeholder="Why this goal matters..." />
+          </div>
+        </div>
+        <button type="submit" class="btn-add">Add Goal</button>
+      </form>
+      <div class="entries" id="goalsEntries"></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
